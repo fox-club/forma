@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Заявка</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #111111; --card-bg: #181818; --input-bg: #121212;
+    --border: #2a2a2a; --border-input: #333333;
+    --text: #f0ede8; --muted: #8c8c8c;
+    --gold: #c9a97e; --gold-hover: #d8ba91;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh; padding-bottom: 60px;
+  }
+  .container { max-width: 720px; margin: 0 auto; padding: 40px 20px 0; }
+  .card {
+    background: var(--card-bg); border: 1px solid var(--border);
+    border-radius: 22px; padding: 48px 44px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+  }
+  .card h1 {
+    font-family: 'Playfair Display', serif; font-weight: 400;
+    font-size: 34px; text-align: center; margin-bottom: 14px; color: #f4f1ec;
+  }
+  .subtitle {
+    text-align: center; color: var(--muted); font-size: 14.5px;
+    line-height: 1.55; max-width: 520px; margin: 0 auto 38px;
+  }
+  form { display: flex; flex-direction: column; gap: 24px; }
+
+  .row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+  }
+
+  .field { display: flex; flex-direction: column; gap: 10px; }
+  .field label {
+    font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;
+    color: #9e9e9e; line-height: 1.5;
+  }
+  input[type="text"],
+  input[type="tel"] {
+    background: var(--input-bg); border: 1px solid var(--border-input);
+    border-radius: 12px; padding: 15px 16px; color: var(--text);
+    font-family: 'Inter', sans-serif; font-size: 14.5px; outline: none;
+    transition: border-color 0.2s, background 0.2s; width: 100%;
+  }
+  input::placeholder { color: #7a7a7a; }
+  input[type="text"]:focus,
+  input[type="tel"]:focus { border-color: #555; background: #151515; }
+
+  .dropdown { position: relative; }
+  .dropdown-toggle {
+    width: 100%; background: var(--input-bg);
+    border: 1px solid var(--border-input); border-radius: 12px;
+    padding: 15px 16px; color: var(--text);
+    font-family: 'Inter', sans-serif; font-size: 14.5px;
+    text-align: left; cursor: pointer;
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .dropdown-toggle:hover { border-color: #555; }
+  .dropdown.open .dropdown-toggle { border-color: var(--gold); background: #151515; }
+  .dropdown-value { flex: 1; }
+  .dropdown-value.placeholder { color: #7a7a7a; }
+  .dropdown-arrow { width: 16px; height: 16px; color: #8c8c8c; flex-shrink: 0; transition: transform 0.2s; }
+  .dropdown.open .dropdown-arrow { transform: rotate(180deg); }
+  .dropdown-menu {
+    position: absolute; top: calc(100% + 6px); left: 0; right: 0;
+    background: #1a1a1a; border: 1px solid var(--border-input);
+    border-radius: 12px; overflow: hidden; display: none; z-index: 50;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+  }
+  .dropdown.open .dropdown-menu { display: block; }
+  .dropdown-option {
+    width: 100%; background: none; border: none; padding: 14px 16px;
+    text-align: left; color: #c8c8c8; font-family: 'Inter', sans-serif;
+    font-size: 14.5px; cursor: pointer; transition: background 0.15s, color 0.15s;
+  }
+  .dropdown-option:hover { background: #242424; color: var(--text); }
+  .dropdown-option.selected { color: var(--gold); background: rgba(201, 169, 126, 0.08); }
+  .dropdown.error .dropdown-toggle { border-color: #e07a7a; }
+
+  .consent {
+    display: flex; align-items: center; gap: 10px; font-size: 13px;
+    color: #a8a8a8; cursor: pointer; user-select: none; margin-top: 4px;
+  }
+  .consent input[type="checkbox"] {
+    appearance: none; width: 16px; height: 16px; background: #f0ede8;
+    border-radius: 3px; cursor: pointer; position: relative; flex-shrink: 0;
+  }
+  .consent input[type="checkbox"]:checked::after {
+    content: ""; position: absolute; left: 5px; top: 2px;
+    width: 4px; height: 8px; border: solid #111;
+    border-width: 0 2px 2px 0; transform: rotate(45deg);
+  }
+  .submit-wrap { display: flex; justify-content: center; margin-top: 8px; }
+  button[type="submit"] {
+    background: var(--gold); color: #161411; border: none; border-radius: 999px;
+    padding: 16px 44px; font-family: 'Inter', sans-serif; font-weight: 500;
+    font-size: 14.5px; cursor: pointer; transition: background 0.2s, transform 0.1s;
+  }
+  button[type="submit"]:hover { background: var(--gold-hover); }
+  button[type="submit"]:active { transform: scale(0.98); }
+  button[type="submit"]:disabled { opacity: 0.6; cursor: not-allowed; }
+  #status { text-align: center; font-size: 14px; min-height: 20px; color: var(--gold); }
+  #status.error { color: #e07a7a; }
+
+  #adminBtn {
+    position: fixed; bottom: 10px; right: 10px;
+    width: 22px; height: 22px; border-radius: 50%;
+    background: #ffffff; opacity: 0.03; border: none;
+    cursor: pointer; font-size: 0; transition: opacity 0.25s; z-index: 100;
+  }
+  #adminBtn:hover { opacity: 0.35; }
+
+  #adminPanel {
+    display: none; margin-top: 36px; background: var(--card-bg);
+    border: 1px solid var(--border); border-radius: 18px; padding: 28px;
+  }
+  .admin-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 18px; flex-wrap: wrap; gap: 10px;
+  }
+  .admin-header h2 {
+    font-family: 'Playfair Display', serif; font-weight: 400; font-size: 24px;
+  }
+  .admin-actions { display: flex; gap: 10px; }
+  .admin-actions button {
+    background: #242424; color: var(--text); border: 1px solid #3a3a3a;
+    border-radius: 8px; padding: 8px 14px; font-size: 13px; cursor: pointer;
+  }
+  .admin-actions button:hover { background: #2f2f2f; }
+  .request-item {
+    background: var(--input-bg); border: 1px solid var(--border);
+    border-radius: 12px; padding: 16px; margin-bottom: 12px;
+    font-size: 14px; line-height: 1.6;
+  }
+  .request-item .meta { color: var(--muted); font-size: 12px; margin-bottom: 8px; }
+  .request-item b { color: #d6d2cb; font-weight: 500; }
+  .request-item a { color: var(--gold); text-decoration: none; }
+  .request-item a:hover { text-decoration: underline; }
+
+  @media (max-width: 600px) {
+    .card { padding: 32px 22px; }
+    .card h1 { font-size: 27px; }
+    .row { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="card">
+      <h1>Опишите вашу ситуацию</h1>
+      <p class="subtitle">
+        Я не обещаю чудес. Я обещаю честный разбор и реальный план действий. Расскажите, что случилось.
+      </p>
+
+      <form id="requestForm" novalidate>
+        <div class="row">
+          <div class="field">
+            <label for="name">Ваше ФИО</label>
+            <input id="name" name="name" type="text" placeholder="Иванов Иван Иванович" required>
+          </div>
+          <div class="field">
+            <label for="phone">Номер телефона</label>
+            <input id="phone" name="phone" type="tel" placeholder="+7 (999) 123-45-67" required>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Уточните, пожалуйста, проходили ли вы процедуру банкротства.</label>
+          <div class="dropdown" data-name="bankruptcy">
+            <input type="hidden" name="bankruptcy" value="">
+            <button type="button" class="dropdown-toggle">
+              <span class="dropdown-value placeholder">Выберите ответ</span>
+              <svg class="dropdown-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </button>
+            <div class="dropdown-menu">
+              <button type="button" class="dropdown-option" data-value="Да">Да</button>
+              <button type="button" class="dropdown-option" data-value="Нет">Нет</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Имеются ли у вас в настоящее время действующие займы или кредиты?</label>
+          <div class="dropdown" data-name="has_loans">
+            <input type="hidden" name="has_loans" value="">
+            <button type="button" class="dropdown-toggle">
+              <span class="dropdown-value placeholder">Выберите ответ</span>
+              <svg class="dropdown-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </button>
+            <div class="dropdown-menu">
+              <button type="button" class="dropdown-option" data-value="Да">Да</button>
+              <button type="button" class="dropdown-option" data-value="Нет">Нет</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="loans_sum">Если да, укажите, пожалуйста, их сумму.</label>
+          <input id="loans_sum" name="loans_sum" type="text" placeholder="Например: 500 000 ₽">
+        </div>
+
+        <div class="field">
+          <label>Были ли допущены просрочки по займам?</label>
+          <div class="dropdown" data-name="has_overdue">
+            <input type="hidden" name="has_overdue" value="">
+            <button type="button" class="dropdown-toggle">
+              <span class="dropdown-value placeholder">Выберите ответ</span>
+              <svg class="dropdown-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </button>
+            <div class="dropdown-menu">
+              <button type="button" class="dropdown-option" data-value="Да">Да</button>
+              <button type="button" class="dropdown-option" data-value="Нет">Нет</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="target_sum">Уточните, пожалуйста, какая сумма займа вас интересует.</label>
+          <input id="target_sum" name="target_sum" type="text" placeholder="Укажите сумму">
+        </div>
+
+        <label class="consent">
+          <input type="checkbox" id="consent" required>
+          <span>Согласен(-на) на обработку персональных данных.</span>
+        </label>
+
+        <div class="submit-wrap">
+          <button type="submit" id="submitBtn">Отправить заявку</button>
+        </div>
+        <p id="status"></p>
+      </form>
+    </div>
+
+    <button id="adminBtn" aria-label="admin">•</button>
+
+    <div id="adminPanel">
+      <div class="admin-header">
+        <h2>Заявки</h2>
+        <div class="admin-actions">
+          <button type="button" onclick="loadRequests()">Обновить</button>
+          <button type="button" id="logoutBtn">Выйти</button>
+        </div>
+      </div>
+      <div id="requestsList"></div>
+    </div>
+  </div>
+
+<script>
+  // ==== ВСТАВЬ СЮДА URL ИЗ ШАГА 3 ====
+  const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwqt9FM1Qhm5rIW8LU9sUJ_P4Lre_NePXcLrK2rusOMAy5zyD4LCB9AiiazFnQ041AX/exec';
+
+  const form = document.getElementById('requestForm');
+  const statusEl = document.getElementById('status');
+  const submitBtn = document.getElementById('submitBtn');
+  const adminPanel = document.getElementById('adminPanel');
+  const requestsList = document.getElementById('requestsList');
+  const phoneInput = document.getElementById('phone');
+
+  // ==== Авто-форматирование телефона: +7 (999) 123-45-67 ====
+  phoneInput.addEventListener('input', () => {
+    let digits = phoneInput.value.replace(/\D/g, '');
+    if (!digits) { phoneInput.value = ''; return; }
+    if (digits[0] === '8') digits = '7' + digits.slice(1);
+    if (digits[0] !== '7') digits = '7' + digits;
+    digits = digits.slice(0, 11);
+
+    let res = '+7';
+    if (digits.length > 1) res += ' (' + digits.slice(1, 4);
+    if (digits.length >= 4) res += ') ' + digits.slice(4, 7);
+    if (digits.length >= 7) res += '-' + digits.slice(7, 9);
+    if (digits.length >= 9) res += '-' + digits.slice(9, 11);
+    phoneInput.value = res;
+  });
+
+  // ==== Дропдауны ====
+  document.querySelectorAll('.dropdown').forEach(dd => {
+    const toggle = dd.querySelector('.dropdown-toggle');
+    const valueEl = dd.querySelector('.dropdown-value');
+    const hidden = dd.querySelector('input[type="hidden"]');
+    const options = dd.querySelectorAll('.dropdown-option');
+
+    toggle.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const wasOpen = dd.classList.contains('open');
+      document.querySelectorAll('.dropdown.open').forEach(d => d.classList.remove('open'));
+      if (!wasOpen) dd.classList.add('open');
+    });
+
+    options.forEach(opt => {
+      opt.addEventListener('click', () => {
+        hidden.value = opt.dataset.value;
+        valueEl.textContent = opt.dataset.value;
+        valueEl.classList.remove('placeholder');
+        options.forEach(o => o.classList.remove('selected'));
+        opt.classList.add('selected');
+        dd.classList.remove('open', 'error');
+      });
+    });
+  });
+
+  document.addEventListener('click', () => {
+    document.querySelectorAll('.dropdown.open').forEach(d => d.classList.remove('open'));
+  });
+
+  function resetDropdowns() {
+    document.querySelectorAll('.dropdown').forEach(dd => {
+      dd.querySelector('input[type="hidden"]').value = '';
+      const v = dd.querySelector('.dropdown-value');
+      v.textContent = 'Выберите ответ';
+      v.classList.add('placeholder');
+      dd.querySelectorAll('.dropdown-option').forEach(o => o.classList.remove('selected'));
+      dd.classList.remove('open', 'error');
+    });
+  }
+
+  // ==== Отправка ====
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    statusEl.textContent = '';
+    statusEl.classList.remove('error');
+
+    let valid = true;
+    ['bankruptcy', 'has_loans', 'has_overdue'].forEach(name => {
+      const dd = form.querySelector(`.dropdown[data-name="${name}"]`);
+      if (!dd.querySelector('input[type="hidden"]').value) {
+        dd.classList.add('error');
+        valid = false;
+      }
+    });
+
+    if (!valid) {
+      statusEl.textContent = 'Пожалуйста, ответьте на все вопросы выше';
+      statusEl.classList.add('error');
+      return;
+    }
+    if (!form.querySelector('#name').value.trim()) {
+      statusEl.textContent = 'Укажите, пожалуйста, ФИО';
+      statusEl.classList.add('error');
+      return;
+    }
+    const phoneDigits = phoneInput.value.replace(/\D/g, '');
+    if (phoneDigits.length !== 11) {
+      statusEl.textContent = 'Укажите корректный номер телефона';
+      statusEl.classList.add('error');
+      return;
+    }
+    if (!form.querySelector('#consent').checked) {
+      statusEl.textContent = 'Нужно согласие на обработку персональных данных';
+      statusEl.classList.add('error');
+      return;
+    }
+
+    submitBtn.disabled = true;
+    const fd = new FormData(form);
+    const payload = {
+      name: (fd.get('name') || '').trim(),
+      phone: (fd.get('phone') || '').trim(),
+      bankruptcy: fd.get('bankruptcy'),
+      has_loans: fd.get('has_loans'),
+      loans_sum: (fd.get('loans_sum') || '').trim(),
+      has_overdue: fd.get('has_overdue'),
+      target_sum: (fd.get('target_sum') || '').trim()
+    };
+
+    try {
+      await fetch(WEB_APP_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+
+      form.reset();
+      resetDropdowns();
+      statusEl.textContent = '✅ Заявка отправлена. Я свяжусь с вами в ближайшее время.';
+    } catch (err) {
+      statusEl.textContent = '❌ Ошибка сети. Попробуйте ещё раз.';
+      statusEl.classList.add('error');
+    } finally {
+      submitBtn.disabled = false;
+    }
+  });
+
+  // ==== Админка ====
+  function getPassword() {
+    let pwd = sessionStorage.getItem('admin_pwd');
+    if (!pwd) {
+      pwd = prompt('Пароль администратора:');
+      if (pwd) sessionStorage.setItem('admin_pwd', pwd);
+    }
+    return pwd;
+  }
+
+  document.getElementById('adminBtn').addEventListener('click', () => {
+    const pwd = getPassword();
+    if (!pwd) return;
+    adminPanel.style.display = 'block';
+    adminPanel.scrollIntoView({ behavior: 'smooth' });
+    loadRequests(pwd);
+  });
+
+  document.getElementById('logoutBtn').addEventListener('click', () => {
+    sessionStorage.removeItem('admin_pwd');
+    adminPanel.style.display = 'none';
+    requestsList.innerHTML = '';
+  });
+
+  function loadRequests(pwd) {
+    pwd = pwd || sessionStorage.getItem('admin_pwd');
+    if (!pwd) return;
+
+    requestsList.innerHTML = '<p style="color:#8c8c8c">Загрузка...</p>';
+
+    const cbName = 'jsonpCb_' + Date.now();
+    window[cbName] = function(result) {
+      delete window[cbName];
+      script.remove();
+
+      if (!result.ok) {
+        alert('❌ ' + (result.error || 'Неверный пароль'));
+        sessionStorage.removeItem('admin_pwd');
+        adminPanel.style.display = 'none';
+        requestsList.innerHTML = '';
+        return;
+      }
+
+      if (!result.data.length) {
+        requestsList.innerHTML = '<p style="color:#8c8c8c">Заявок пока нет</p>';
+        return;
+      }
+
+      requestsList.innerHTML = result.data.map(r => {
+        const phoneClean = (r.phone || '').replace(/[^\d+]/g, '');
+        const phoneHtml = r.phone
+          ? `<a href="tel:${phoneClean}">${escapeHtml(r.phone)}</a>`
+          : '—';
+        return `
+        <div class="request-item">
+          <div class="meta">${new Date(r.created_at).toLocaleString('ru-RU')}</div>
+          <b>ФИО:</b> ${escapeHtml(r.name)}<br>
+          <b>Телефон:</b> ${phoneHtml}<br>
+          <b>Банкротство:</b> ${escapeHtml(r.bankruptcy)}<br>
+          <b>Займы:</b> ${escapeHtml(r.has_loans)}<br>
+          <b>Сумма займов:</b> ${escapeHtml(r.loans_sum) || '—'}<br>
+          <b>Просрочки:</b> ${escapeHtml(r.has_overdue)}<br>
+          <b>Интересующая сумма:</b> ${escapeHtml(r.target_sum) || '—'}
+        </div>
+      `;
+      }).join('');
+    };
+
+    const script = document.createElement('script');
+    script.src = WEB_APP_URL + '?action=list&password=' + encodeURIComponent(pwd) + '&callback=' + cbName;
+    document.body.appendChild(script);
+  }
+
+  function escapeHtml(str) {
+    return String(str || '').replace(/[&<>"']/g, m => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[m]));
+  }
+
+  if (location.hash === '#admin') {
+    document.getElementById('adminBtn').click();
+  }
+</script>
+</body>
+</html>
